@@ -18,11 +18,13 @@
  */
 package org.apache.its.util;
 
-import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -40,8 +42,8 @@ public class TestUtils {
 
     private static final String IT_REPO_LOCAL = "it.repo.local";
 
-    public static Verifier createVerifier(File testDir) {
-        Verifier verifier = new Verifier(testDir.getAbsolutePath());
+    public static Verifier createVerifier(Path testDir) {
+        Verifier verifier = new Verifier(testDir.toAbsolutePath());
         // FIXME: remove using custom local repository instead of leveraging property "maven.repo.local" (workaround for
         // https://issues.apache.org/jira/browse/SUREFIRE-1385)
         String itRepoLocal = System.getProperty(IT_REPO_LOCAL);
@@ -67,19 +69,19 @@ public class TestUtils {
         return artifactId + "-" + version + path;
     }
 
-    public static void assertTarContents(Set<String> required, Set<String> banned, File assembly) throws IOException {
-        assertTrue(assembly.isFile(), "Assembly archive missing: " + assembly);
+    public static void assertTarContents(Set<String> required, Set<String> banned, Path assembly) throws IOException {
+        assertTrue(Files.isRegularFile(assembly), "Assembly archive missing: " + assembly);
 
         GZipTarFile tarFile = null;
         try {
-            tarFile = new GZipTarFile(assembly);
+            tarFile = new GZipTarFile(assembly.toFile());
 
             LinkedHashSet<String> pathSet = new LinkedHashSet<>();
 
             for (Enumeration<ArchiveEntry> enumeration = tarFile.getEntries(); enumeration.hasMoreElements(); ) {
                 pathSet.add(enumeration.nextElement().getName());
             }
-            assertArchiveContents(required, banned, assembly.getAbsolutePath(), pathSet);
+            assertArchiveContents(required, banned, assembly.toAbsolutePath().toString(), pathSet);
         } finally {
             if (tarFile != null) {
                 tarFile.close();
@@ -87,16 +89,16 @@ public class TestUtils {
         }
     }
 
-    public static void assertZipContents(Set<String> required, Set<String> banned, File assembly) throws IOException {
-        assertTrue(assembly.isFile(), "Assembly archive missing: " + assembly);
+    public static void assertZipContents(Set<String> required, Set<String> banned, Path assembly) throws IOException {
+        assertTrue(Files.isRegularFile(assembly), "Assembly archive missing: " + assembly);
 
-        try (ZipFile zf = new ZipFile(assembly)) {
+        try (ZipFile zf = new ZipFile(assembly.toFile())) {
             LinkedHashSet<String> pathSet = new LinkedHashSet<>();
 
             for (Enumeration<? extends ZipEntry> enumeration = zf.entries(); enumeration.hasMoreElements(); ) {
                 pathSet.add(enumeration.nextElement().getName());
             }
-            assertArchiveContents(required, banned, assembly.getAbsolutePath(), pathSet);
+            assertArchiveContents(required, banned, assembly.toAbsolutePath().toString(), pathSet);
         }
     }
 
@@ -151,7 +153,7 @@ public class TestUtils {
         }
     }
 
-    public static File getTestDir(String name) throws IOException, URISyntaxException {
+    public static Path getTestDir(String name) throws IOException, URISyntaxException {
         ClassLoader cloader = Thread.currentThread().getContextClassLoader();
         URL resource = cloader.getResource("maven-projects/" + name);
 
@@ -159,6 +161,6 @@ public class TestUtils {
             throw new IOException("Cannot find test directory: " + name);
         }
 
-        return new File(new URI(resource.toExternalForm()).normalize().getPath());
+        return Paths.get(new URI(resource.toExternalForm()).normalize());
     }
 }

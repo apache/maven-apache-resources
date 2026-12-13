@@ -18,7 +18,8 @@
  */
 package org.apache.its;
 
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -41,7 +42,7 @@ class ITZipAndTarCreation {
 
     @Test
     void execute() throws Exception {
-        File testDir = getTestDir(BASENAME);
+        Path testDir = getTestDir(BASENAME);
 
         Verifier verifier = createVerifier(testDir);
         // keep the log out of the project, so it is neither packaged nor deleted by the clean that
@@ -53,11 +54,11 @@ class ITZipAndTarCreation {
 
         verifier.verifyErrorFreeLog();
 
-        File tarAssemblyFile = new File(testDir, "target/" + BASENAME + "-" + VERSION + "-source-release.tar.gz");
-        assertTrue(tarAssemblyFile.exists(), "tar assembly should  have been created");
+        Path tarAssemblyFile = testDir.resolve("target/" + BASENAME + "-" + VERSION + "-source-release.tar.gz");
+        assertTrue(Files.exists(tarAssemblyFile), "tar assembly should  have been created");
 
-        File zipAssemblyFile = new File(testDir, "target/" + BASENAME + "-" + VERSION + "-source-release.zip");
-        assertTrue(zipAssemblyFile.exists(), "zip assembly should  have been created");
+        Path zipAssemblyFile = testDir.resolve("target/" + BASENAME + "-" + VERSION + "-source-release.zip");
+        assertTrue(Files.exists(zipAssemblyFile), "zip assembly should  have been created");
 
         Set<String> required = new HashSet<>();
 
