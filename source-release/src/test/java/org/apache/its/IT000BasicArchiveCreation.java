@@ -18,7 +18,8 @@
  */
 package org.apache.its;
 
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -40,7 +41,7 @@ class IT000BasicArchiveCreation {
 
     @Test
     void execute() throws Exception {
-        File testDir = getTestDir(BASENAME);
+        Path testDir = getTestDir(BASENAME);
 
         Verifier verifier = createVerifier(testDir);
         verifier.addCliArgument("package");
@@ -49,10 +50,10 @@ class IT000BasicArchiveCreation {
         verifier.verifyErrorFreeLog();
 
         // make sure the tar did NOT get created by default
-        File tarAssemblyFile = new File(testDir, "target/" + BASENAME + "-" + VERSION + "-source-release.tar.gz");
-        assertFalse(tarAssemblyFile.exists(), "tar assembly should not have been created");
+        Path tarAssemblyFile = testDir.resolve("target/" + BASENAME + "-" + VERSION + "-source-release.tar.gz");
+        assertFalse(Files.exists(tarAssemblyFile), "tar assembly should not have been created");
 
-        File assembly = new File(testDir, "target/" + BASENAME + "-" + VERSION + "-source-release.zip");
+        Path assembly = testDir.resolve("target/" + BASENAME + "-" + VERSION + "-source-release.zip");
 
         Set<String> required = new HashSet<>();
 

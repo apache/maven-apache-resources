@@ -18,10 +18,11 @@
  */
 package org.apache.its.util;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,13 +41,13 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 public class Verifier {
 
-    private final File basedir;
+    private final Path basedir;
     private final List<String> cliArguments = new ArrayList<>();
     private String logFileName = "log.txt";
     private ExecutorResult result;
 
-    public Verifier(String basedir) {
-        this.basedir = new File(basedir);
+    public Verifier(Path basedir) {
+        this.basedir = basedir;
     }
 
     public void setLocalRepo(String localRepo) {
@@ -75,9 +76,9 @@ public class Verifier {
 
         // forked on purpose: embedding Maven 4 inside the test JVM hangs (apache/maven-executor#47)
         try (ExecutorHelper executorHelper =
-                ExecutorHelper.forMavenInstallation(new File(mavenHomeProperty).toPath(), ExecutorHelper.Mode.FORKED)) {
+                ExecutorHelper.forMavenInstallation(Paths.get(mavenHomeProperty), ExecutorHelper.Mode.FORKED)) {
             ExecutorRequest request = ExecutorRequest.mavenBuilder()
-                    .cwd(basedir.toPath())
+                    .cwd(basedir)
                     .arguments(arguments.toArray(new String[0]))
                     .grabOutputAsString(true)
                     .build();
@@ -87,7 +88,7 @@ public class Verifier {
         String log = result.stdOutString().orElse("")
                 + System.lineSeparator()
                 + result.stdErrString().orElse("");
-        Files.write(new File(basedir, logFileName).toPath(), log.getBytes(StandardCharsets.UTF_8));
+        Files.write(basedir.resolve(logFileName), log.getBytes(StandardCharsets.UTF_8));
     }
 
     public void verifyErrorFreeLog() {

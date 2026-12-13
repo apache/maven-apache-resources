@@ -18,7 +18,7 @@
  */
 package org.apache.its;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -39,7 +39,7 @@ class IT004IdeExcludes {
 
     @Test
     void execute() throws Exception {
-        File testDir = getTestDir(BASENAME);
+        Path testDir = getTestDir(BASENAME);
 
         Verifier verifier = createVerifier(testDir);
 
@@ -48,7 +48,7 @@ class IT004IdeExcludes {
 
         verifier.verifyErrorFreeLog();
 
-        File assembly = new File(testDir, "target/" + BASENAME + "-" + VERSION + "-source-release.zip");
+        Path assembly = testDir.resolve("target/" + BASENAME + "-" + VERSION + "-source-release.zip");
 
         Set<String> required = Collections.emptySet();
 

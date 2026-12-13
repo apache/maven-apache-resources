@@ -18,7 +18,8 @@
  */
 package org.apache.its;
 
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -38,7 +39,7 @@ class ITSingleModule {
 
     @Test
     void execute() throws Exception {
-        File testDir = getTestDir(BASENAME);
+        Path testDir = getTestDir(BASENAME);
 
         Verifier verifier = createVerifier(testDir);
 
@@ -47,8 +48,8 @@ class ITSingleModule {
 
         verifier.verifyErrorFreeLog();
 
-        File zipAssemblyFile = new File(testDir, "target/" + BASENAME + "-" + VERSION + "-source-release.zip");
-        assertTrue(zipAssemblyFile.exists(), "zip assembly should  have been created");
+        Path zipAssemblyFile = testDir.resolve("target/" + BASENAME + "-" + VERSION + "-source-release.zip");
+        assertTrue(Files.exists(zipAssemblyFile), "zip assembly should  have been created");
 
         Set<String> required = new HashSet<>();
 
