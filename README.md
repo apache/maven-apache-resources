@@ -77,3 +77,5 @@ Additional Resources
 [cla]: https://www.apache.org/licenses/#clas
 [maven-wiki]: https://cwiki.apache.org/confluence/display/MAVEN/Index
 [build]: https://ci-maven.apache.org/job/Maven/job/maven-box/job/maven-apache-resources/job/master/
+
+See [AGENTS.md](AGENTS.md) for project-specific regression checks.
